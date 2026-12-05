@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>حصالة: تطبيق ادخار</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;600;700&family=Reem+Kufi:wght@600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: هادي وواضح، أداة فلوس شخصية بتشجع من غير ما تزعق
+   IDEA: برطمان/حصالة إزاز بيتملي عملات مع كل إيداع
+   PICTURE: برطمان كبير بيتملي حسب نسبة الهدف المختار
+   COLOUR and TYPE: أخضر غامق نامي + دهبي للعملات، Reem Kufi للعناوين و IBM Plex Sans Arabic للنص
+   LAYOUT: البرطمان والرقم الكبير جنب أدوات الإيداع، وتحتهم الأهداف وسجل الحركات */
+:root{color-scheme:light dark;
+--bg:light-dark(#f6f8f4,#0d1a14);--card:light-dark(#fff,#13241b);--ink:light-dark(#13261c,#e8f1ea);
+--mute:light-dark(#5d6f63,#9db3a5);--line:light-dark(#dde6df,#22392c);
+--green:light-dark(#11643f,#3fbf7f);--deep:light-dark(#0b3d27,#0a2e1e);--gold:#e2a93b;--red:light-dark(#b3261e,#ff8a80)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "IBM Plex Sans Arabic",system-ui,sans-serif;overflow-x:clip}
+h1,h2{font-family:"Reem Kufi","IBM Plex Sans Arabic",sans-serif;line-height:1.1;margin:0;text-wrap:balance}
+h1{font-size:clamp(30px,5vw,44px)}h2{font-size:22px;margin-bottom:12px}
+.hero{background:var(--deep);color:#f1f7f3;padding:clamp(24px,4vw,48px) max(5vw,16px)}
+.wrap{max-width:1180px;margin-inline:auto}
+.hero .sub{color:#b9d6c4;margin:6px 0 24px}
+.top{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:clamp(20px,4vw,48px);align-items:center}
+.fig{position:relative;aspect-ratio:1/1;max-height:420px;width:100%}
+.fig svg{position:absolute;inset:0;width:100%;height:100%}
+.big{font-family:"Reem Kufi",sans-serif;font-size:clamp(40px,7vw,64px);line-height:1;white-space:nowrap}
+.big small{font-size:.4em;color:#b9d6c4}
+.stats{display:flex;flex-wrap:wrap;gap:8px 28px;margin:14px 0 20px;color:#cfe5d7}
+.stats b{display:block;color:#fff;font-size:20px;white-space:nowrap}
+.tabs{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:18px}
+.tab{background:transparent;border:1px solid #2f6a4c;color:#e8f1ea;border-radius:999px;padding:8px 16px;min-height:44px;font:inherit;cursor:pointer}
+.tab[aria-pressed=true]{background:var(--gold);border-color:var(--gold);color:#2b1d00;font-weight:700}
+form.move{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.4fr);gap:10px}
+input,select{font:inherit;font-size:16px;min-height:44px;padding:8px 12px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink);width:100%}
+.hero input{background:#0f3524;border-color:#2f6a4c;color:#fff}.hero input::placeholder{color:#8fb39d}
+button{font:inherit;min-height:44px;border-radius:10px;border:0;padding:8px 16px;cursor:pointer;font-weight:600}
+:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.dep{background:var(--gold);color:#2b1d00}.wd{background:#e8f1ea;color:#0b3d27}
+.btns{grid-column:1/-1;display:flex;gap:10px}.btns button{flex:1}
+.band{padding:clamp(24px,4vw,48px) max(5vw,16px)}
+.cols{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(20px,4vw,40px)}
+.goal{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 16px;margin-bottom:10px;cursor:pointer}
+.goal.on{border-color:var(--green);box-shadow:0 0 0 2px var(--green) inset}
+.g1{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap}.g1 b{font-size:17px}
+.num{white-space:nowrap;font-variant-numeric:tabular-nums}
+.bar{height:8px;background:var(--line);border-radius:9px;overflow:hidden;margin:8px 0 4px}.bar i{display:block;height:100%;background:var(--green);border-radius:9px}
+.meta{color:var(--mute);font-size:14px;display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.acts{display:flex;gap:6px;margin-top:8px}.acts button{background:transparent;color:var(--mute);border:1px solid var(--line);padding:4px 12px;font-weight:400}
+form.new{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr) minmax(0,1fr);gap:8px;margin-top:14px}
+form.new button{grid-column:1/-1;background:var(--green);color:#fff}
+label.l{font-size:13px;color:var(--mute);display:grid;gap:2px}
+ul.tx{list-style:none;margin:0;padding:0}
+ul.tx li{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:10px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line)}
+.in{color:var(--green);font-weight:700}.out{color:var(--red);font-weight:700}
+.x{background:transparent;color:var(--mute);min-height:36px;padding:2px 10px}
+.empty{color:var(--mute);padding:16px 0}
+.note{color:var(--mute);font-size:13px;margin-top:14px}
+.toast{position:fixed;bottom:16px;inset-inline:16px;max-width:420px;margin-inline:auto;background:var(--ink);color:var(--bg);border-radius:12px;padding:10px 14px;display:none;align-items:center;justify-content:space-between;gap:12px}
+.toast.show{display:flex}.toast button{background:var(--gold);color:#2b1d00;min-height:36px}
+.coin{transition:transform .6s cubic-bezier(.3,1.4,.5,1)}
+@media(prefers-reduced-motion:reduce){.coin,#fill{transition:none!important}}
+@media(max-width:760px){.top,.cols{grid-template-columns:minmax(0,1fr)}.fig{max-height:300px}form.new{grid-template-columns:minmax(0,1fr)}}
+</style>
+</head>
+<body>
+<section class="hero"><div class="wrap">
+  <h1>حصالة</h1>
+  <p class="sub">حط هدفك، وكل ما تحوّش جنيه شوف البرطمان بيتملي.</p>
+  <div class="top">
+    <div class="fig" aria-hidden="true"><svg id="jar" viewBox="0 0 300 300"></svg></div>
+    <div>
+      <div class="tabs" id="tabs" role="group" aria-label="الأهداف"></div>
+      <div class="big num" id="saved"></div>
+      <div class="stats" id="stats"></div>
+      <form class="move" id="move">
+        <input id="amt" type="number" inputmode="decimal" min="1" step="any" placeholder="المبلغ" required aria-label="المبلغ">
+        <input id="memo" type="text" maxlength="40" placeholder="ملاحظة (اختياري)" aria-label="ملاحظة">
+        <div class="btns"><button class="dep" type="submit" data-k="in">إيداع</button><button class="wd" type="submit" data-k="out">سحب</button></div>
+      </form>
+    </div>
+  </div>
+</div></section>
+
+<section class="band"><div class="wrap cols">
+  <div>
+    <h2>أهدافي</h2>
+    <div id="goals"></div>
+    <form class="new" id="newGoal">
+      <label class="l">اسم الهدف<input id="gName" required maxlength="30" placeholder="مثلاً: موبايل جديد"></label>
+      <label class="l">المبلغ المطلوب<input id="gTarget" type="number" min="1" step="any" required></label>
+      <label class="l">آخر ميعاد<input id="gDate" type="date"></label>
+      <button type="submit" id="gBtn">إضافة هدف</button>
+    </form>
+  </div>
+  <div>
+    <h2>سجل الحركات</h2>
+    <ul class="tx" id="tx"></ul>
+    <p class="note">البيانات المبدئية مثال للتجربة. كل اللي بتسجله بيتحفظ في المتصفح ده بس.</p>
+  </div>
+</div></section>
+
+<div class="toast" id="toast" role="status"><span id="tMsg"></span><button id="undo" type="button">تراجع</button></div>
+
+<script>
+{
+const KEY='hassala-v1', CUR='ج.م';
+const fmt=n=>Math.round(n).toLocaleString('ar-EG')+' '+CUR;
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const today=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
+const addMonths=m=>{const d=new Date();d.setMonth(d.getMonth()+m);return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
+const uid=()=>Math.random().toString(36).slice(2,9);
+
+const sample=()=>{const a=uid(),b=uid(),c=uid();return{sel:a,
+ goals:[{id:a,name:'صندوق الطوارئ',target:20000,date:addMonths(10)},{id:b,name:'موبايل جديد',target:12000,date:addMonths(5)},{id:c,name:'رحلة الصيف',target:8000,date:addMonths(7)}],
+ tx:[{id:uid(),g:a,amt:3000,memo:'من المرتب',d:today()},{id:uid(),g:a,amt:2500,memo:'جمعية',d:today()},{id:uid(),g:b,amt:4000,memo:'',d:today()},{id:uid(),g:c,amt:1500,memo:'هدية',d:today()},{id:uid(),g:a,amt:-500,memo:'تصليح عربية',d:today()}]}};
+
+let S; try{S=JSON.parse(localStorage.getItem(KEY))}catch(e){}
+if(!S||!Array.isArray(S.goals))S=sample();
+let undoSnap=null, editing=null;
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+const $=id=>document.getElementById(id);
+const sum=g=>S.tx.filter(t=>t.g===g).reduce((a,t)=>a+t.amt,0);
+const cur=()=>S.goals.find(g=>g.id===S.sel)||S.goals[0];
+const monthsLeft=d=>{if(!d)return null;const t=new Date(d+'T00:00'),n=new Date();return Math.max(0,(t.getFullYear()-n.getFullYear())*12+t.getMonth()-n.getMonth()+(t.getDate()>=n.getDate()?0:-1))};
+
+function snap(msg){undoSnap=JSON.stringify(S);$('tMsg').textContent=msg;$('toast').classList.add('show');clearTimeout(snap.t);snap.t=setTimeout(()=>$('toast').classList.remove('show'),5000)}
+$('undo').onclick=()=>{if(undoSnap){S=JSON.parse(undoSnap);undoSnap=null;save();render()}$('toast').classList.remove('show')};
+
+function jar(p){
+  const H=200,top=70,y=top+H*(1-p);
+  const coins=[];const n=Math.round(p*14);
+  for(let i=0;i<n;i++){const cx=95+((i*37)%110),cy=262-Math.floor(i/4)*22-(i%2)*6;if(cy>y+8)coins.push(`<g class="coin"><ellipse cx="${cx}" cy="${cy}" rx="17" ry="7" fill="#b8801f"/><ellipse cx="${cx}" cy="${cy-3}" rx="17" ry="7" fill="#e2a93b"/><ellipse cx="${cx}" cy="${cy-3}" rx="10" ry="3.5" fill="none" stroke="#f6d48a" stroke-width="1.5"/></g>`)}
+  $('jar').innerHTML=`<defs><clipPath id="cp"><path d="M90 70 h120 q20 0 20 22 v168 q0 18 -18 18 h-124 q-18 0 -18 -18 v-168 q0 -22 20 -22z"/></clipPath>
+  <linearGradient id="gl" x1="0" x2="1"><stop offset="0" stop-color="#fff" stop-opacity=".22"/><stop offset=".3" stop-color="#fff" stop-opacity=".05"/><stop offset="1" stop-color="#fff" stop-opacity=".12"/></linearGradient>
+  <linearGradient id="lq" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3fbf7f"/><stop offset="1" stop-color="#1b7a4e"/></linearGradient></defs>
+  <ellipse cx="150" cy="284" rx="88" ry="9" fill="#000" opacity=".25"/>
+  <g clip-path="url(#cp)"><rect id="fill" x="60" y="${y}" width="180" height="${300-y}" fill="url(#lq)" opacity=".55" style="transition:y .7s"/>${coins.join('')}</g>
+  <path d="M90 70 h120 q20 0 20 22 v168 q0 18 -18 18 h-124 q-18 0 -18 -18 v-168 q0 -22 20 -22z" fill="url(#gl)" stroke="#cfe5d7" stroke-opacity=".6" stroke-width="3"/>
+  <rect x="98" y="42" width="104" height="26" rx="6" fill="#e2a93b"/><rect x="98" y="42" width="104" height="9" rx="4" fill="#f3c766"/>
+  <rect x="130" y="50" width="40" height="5" rx="2.5" fill="#6b4a0d"/>
+  <path d="M104 92 v150" stroke="#fff" stroke-opacity=".35" stroke-width="6" stroke-linecap="round"/>`;
+}
+
+function render(){
+  const g=cur();
+  $('tabs').innerHTML=S.goals.map(x=>`<button class="tab" type="button" data-id="${esc(x.id)}" aria-pressed="${x.id===(g&&g.id)}">${esc(x.name)}</button>`).join('');
+  if(!g){$('saved').textContent='ابدأ بهدف';$('stats').innerHTML='<span>ضيف أول هدف من تحت.</span>';jar(0);$('move').hidden=true}
+  else{
+    $('move').hidden=false;
+    const s=sum(g.id),p=Math.max(0,Math.min(1,s/g.target)),left=Math.max(0,g.target-s),m=monthsLeft(g.date);
+    $('saved').innerHTML=`${esc(fmt(s))} <small>من ${esc(fmt(g.target))}</small>`;
+    const perM=left===0?'تم الهدف':m===null?'من غير ميعاد':m<=0?esc(fmt(left))+' دلوقتي':esc(fmt(left/m));
+    $('stats').innerHTML=`<span>النسبة<b>${Math.round(p*100)}٪</b></span><span>الباقي<b>${esc(fmt(left))}</b></span><span>محتاج شهرياً<b>${perM}</b></span>`;
+    jar(p);
+  }
+  $('goals').innerHTML=S.goals.length?S.goals.map(x=>{const s=sum(x.id),p=Math.max(0,Math.min(100,s/x.target*100)),m=monthsLeft(x.date);
+    return `<div class="goal ${g&&x.id===g.id?'on':''}" data-id="${esc(x.id)}"><div class="g1"><b>${esc(x.name)}</b><span class="num">${esc(fmt(s))} / ${esc(fmt(x.target))}</span></div>
+    <div class="bar"><i style="width:${p}%"></i></div>
+    <div class="meta"><span>${Math.round(p)}٪</span><span>${x.date?(m>0?'فاضل '+m.toLocaleString('ar-EG')+' شهر':'الميعاد جه'):'من غير ميعاد'}</span></div>
+    <div class="acts"><button type="button" data-ed="${esc(x.id)}">تعديل</button><button type="button" data-del="${esc(x.id)}">حذف</button></div></div>`}).join(''):'<p class="empty">مفيش أهداف لسه.</p>';
+  const list=S.tx.filter(t=>!g||t.g===g.id).slice().reverse();
+  $('tx').innerHTML=list.length?list.map(t=>`<li><span>${esc(t.memo||(t.amt>0?'إيداع':'سحب'))}<br><small style="color:var(--mute)">${esc(t.d)}</small></span><span class="num ${t.amt>0?'in':'out'}">${t.amt>0?'+':'−'}${esc(fmt(Math.abs(t.amt)))}</span><button class="x" type="button" data-tx="${esc(t.id)}" aria-label="حذف الحركة">✕</button></li>`).join(''):'<li class="empty">مفيش حركات للهدف ده.</li>';
+}
+
+document.addEventListener('click',e=>{
+  const t=e.target.closest('[data-id],[data-del],[data-ed],[data-tx]');if(!t)return;
+  if(t.dataset.del){const x=S.goals.find(g=>g.id===t.dataset.del);snap('اتحذف '+x.name);S.goals=S.goals.filter(g=>g.id!==x.id);S.tx=S.tx.filter(r=>r.g!==x.id);if(S.sel===x.id)S.sel=S.goals[0]&&S.goals[0].id}
+  else if(t.dataset.ed){const x=S.goals.find(g=>g.id===t.dataset.ed);editing=x.id;$('gName').value=x.name;$('gTarget').value=x.target;$('gDate').value=x.date||'';$('gBtn').textContent='حفظ التعديل';$('gName').focus();return}
+  else if(t.dataset.tx){snap('اتحذفت الحركة');S.tx=S.tx.filter(r=>r.id!==t.dataset.tx)}
+  else S.sel=t.dataset.id;
+  save();render();
+});
+
+let kind='in';
+$('move').addEventListener('click',e=>{if(e.target.dataset.k)kind=e.target.dataset.k});
+$('move').addEventListener('submit',e=>{e.preventDefault();const g=cur(),a=parseFloat($('amt').value);if(!g||!(a>0))return;
+  if(kind==='out'&&a>sum(g.id)){$('tMsg').textContent='المبلغ أكبر من اللي محوّشه';$('toast').classList.add('show');return}
+  S.tx.push({id:uid(),g:g.id,amt:kind==='in'?a:-a,memo:$('memo').value.trim(),d:today()});$('amt').value='';$('memo').value='';save();render()});
+$('newGoal').addEventListener('submit',e=>{e.preventDefault();const name=$('gName').value.trim(),target=parseFloat($('gTarget').value),date=$('gDate').value;if(!name||!(target>0))return;
+  if(editing){Object.assign(S.goals.find(g=>g.id===editing),{name,target,date});editing=null;$('gBtn').textContent='إضافة هدف'}
+  else{const id=uid();S.goals.push({id,name,target,date});S.sel=id}
+  e.target.reset();save();render()});
+render();
+}
+</script>
+</body>
+</html>
